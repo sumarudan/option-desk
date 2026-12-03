@@ -374,7 +374,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     init { viewModelScope.launch { _ui.update { it.copy(scriptInfo = c.runner.scriptInfo()) } } }
 
     val defaultFolder get() = c.settings.defaultFolder
-    fun onToken(v: String) = _ui.update { it.copy(tokenInput = v.trim(), tokenMessage = null, tokenOk = null) }
+    fun onToken(v: String) = _ui.update { it.copy(tokenInput = UpstoxApi.cleanToken(v), tokenMessage = null, tokenOk = null) }
 
     /** Test only (does not save). */
     fun testToken() = validate(save = false)
@@ -388,7 +388,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         _ui.update { it.copy(testing = true, tokenMessage = null) }
         viewModelScope.launch {
             try {
-                val p = UpstoxApi.profile(tok)
+                val p = UpstoxApi.validate(tok)
                 val who = listOf(p.userName, p.userId).filter { it.isNotBlank() }.joinToString(" - ")
                 if (save) {
                     c.settings.update { it.copy(upstoxToken = tok, tokenSavedAt = System.currentTimeMillis(),
@@ -396,7 +396,9 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
                     c.audit.add(c.session.current.value?.username ?: "?", "Saved Upstox token (valid for $who)")
                 }
                 _ui.update { it.copy(testing = false, tokenOk = true,
-                    tokenMessage = "Token is valid - $who${if (p.email.isNotBlank()) " (${p.email})" else ""}" +
+                    tokenMessage = (if (p.marketDataOnly) "Token is valid for market data (scans and live tracking work; " +
+                        "Upstox does not allow reading the profile with this token)" else
+                        "Token is valid - $who${if (p.email.isNotBlank()) " (${p.email})" else ""}") +
                         if (save) ". Saved (encrypted)." else ". Not saved yet - tap Save.") }
             } catch (e: UpstoxException) {
                 _ui.update { it.copy(testing = false, tokenOk = false, tokenMessage = e.message +

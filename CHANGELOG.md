@@ -2,6 +2,10 @@
 
 All notable changes to Option Desk. Versions follow semantic versioning (`version.properties`).
 
+## [1.0.1] - 2026-12-03
+
+- Token check accepts Upstox Analytics tokens (market data); pasted tokens are cleaned; Upstox error codes shown
+
 ## [1.0.0] - 2026-12-03
 
 - First release.

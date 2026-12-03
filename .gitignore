@@ -1,0 +1,22 @@
+# Gradle / Android Studio
+.gradle/
+build/
+/app/build/
+/local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Secrets - NEVER commit
+keystore.properties
+*.jks
+*.keystore
+upstox_token.txt
+google-services.json
+
+# Python
+__pycache__/
+*.pyc
